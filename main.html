@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>🗡️ Essi的跑团pc们</title>
+    <style>
+        :root {
+            --bg: #1a1410;
+            --bg-card: #231d16;
+            --bg-card-hover: #2c241c;
+            --bg-modal: #252018;
+            --gold: #c9a96e;
+            --gold-light: #e0c78a;
+            --gold-dark: #8b6914;
+            --text: #e8dcc8;
+            --text-dim: #b0a590;
+            --text-muted: #7a7060;
+            --border: #3a3026;
+            --border-light: #4e4235;
+            --shadow-card: 0 4px 20px rgba(0,0,0,0.5);
+            --shadow-card-hover: 0 8px 32px rgba(0,0,0,0.7), 0 0 0 1px rgba(201,169,110,0.3);
+            --shadow-modal: 0 20px 60px rgba(0,0,0,0.8);
+            --radius: 12px;
+            --radius-sm: 8px;
+            --transition: 0.2s ease;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Segoe UI','PingFang SC','Microsoft YaHei','Noto Sans SC',sans-serif;
+            background: var(--bg);
+            background-image: radial-gradient(ellipse at 20% 20%, rgba(201,169,110,0.04) 0%, transparent 60%),
+                              radial-gradient(ellipse at 80% 60%, rgba(180,140,80,0.03) 0%, transparent 60%);
+            color: var(--text);
+            min-height: 100vh;
+            line-height:1.6;
+        }
+        .header { text-align:center; padding:40px 20px 10px; }
+        .header::after { content:''; display:block; width:100px; height:2px; background: linear-gradient(90deg,transparent,var(--gold),transparent); margin:15px auto 0; }
+        .header h1 { font-size:2.4rem; font-weight:700; color:var(--gold-light); text-shadow:0 2px 10px rgba(180,140,60,0.4); }
+        .header .subtitle { font-size:0.95rem; color:var(--text-dim); }
+        .main-container { max-width:1300px; margin:0 auto; padding:0 24px 50px; }
+
+        .search-bar-wrapper { display:flex; align-items:center; justify-content:center; margin:20px 0; gap:12px; flex-wrap:wrap; }
+        .search-input-wrap { position:relative; flex:1; max-width:500px; }
+        .search-input-wrap .icon-search { position:absolute; left:16px; top:50%; transform:translateY(-50%); color:var(--text-muted); }
+        .search-input { width:100%; padding:12px 18px 12px 44px; background:var(--bg-card); border:1px solid var(--border); border-radius:50px; color:var(--text); font-size:0.95rem; outline:none; }
+        .search-input:focus { border-color:var(--gold); box-shadow:0 0 0 4px rgba(201,169,110,0.08); }
+        .btn-reset-all { padding:12px 24px; background:transparent; border:1px solid var(--border); border-radius:50px; color:var(--text-dim); cursor:pointer; white-space:nowrap; transition:var(--transition); }
+        .btn-reset-all:hover { border-color:#c0392b; color:#e8837a; }
+        .result-count { font-size:0.85rem; color:var(--text-muted); white-space:nowrap; }
+        .result-count strong { color:var(--gold-light); }
+
+        .rule-bar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px; align-items:center; }
+        .rule-chip { padding:8px 18px; border-radius:50px; font-size:0.9rem; cursor:pointer; border:1px solid var(--border); background:var(--bg-card); color:var(--text-dim); transition:var(--transition); user-select:none; white-space:nowrap; }
+        .rule-chip.active { background:#3a2c18; border-color:var(--gold); color:var(--gold-light); font-weight:600; }
+        .rule-chip:hover { border-color:var(--border-light); color:var(--text); }
+
+        .filter-section { margin-bottom:10px; }
+        .filter-group { margin-bottom:12px; display:flex; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+        .filter-group-label { font-size:0.8rem; text-transform:uppercase; letter-spacing:0.08em; color:var(--text-muted); padding:8px 4px; white-space:nowrap; font-weight:600; }
+        .filter-chips { display:flex; flex-wrap:wrap; gap:8px; }
+        .filter-chip { padding:6px 14px; border-radius:50px; font-size:0.85rem; cursor:pointer; border:1px solid var(--border); background:var(--bg-card); color:var(--text-dim); transition:var(--transition); }
+        .filter-chip.active { background:#3a2c18; border-color:var(--gold); color:var(--gold-light); }
+        .chip-count { font-size:0.7rem; opacity:0.7; margin-left:4px; }
+
+        .cards-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap:20px; }
+        .no-results { grid-column:1/-1; text-align:center; padding:60px; color:var(--text-muted); }
+        .character-card { background:var(--bg-card); border-radius:var(--radius); overflow:hidden; cursor:pointer; transition:var(--transition); box-shadow:var(--shadow-card); border:1px solid transparent; display:flex; flex-direction:column; }
+        .character-card:hover { transform:translateY(-5px); box-shadow:var(--shadow-card-hover); border-color:var(--border-light); }
+        .card-avatar-wrap { width:100%; aspect-ratio:3/2; background:#1e1a13; display:flex; align-items:center; justify-content:center; border-bottom:1px solid var(--border); }
+        .card-avatar-wrap img { width:100%; height:100%; object-fit:cover; }
+        .card-avatar-placeholder { width:80px; height:80px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.2rem; font-weight:700; color:#fff; }
+        .avatar-elf { background:linear-gradient(135deg, #3d6b4f, #5a8a6a); }
+        .avatar-dwarf { background:linear-gradient(135deg, #7a4a2a, #b87333); }
+        .avatar-human { background:linear-gradient(135deg, #3d5a7a, #5b7faa); }
+        .avatar-tiefling { background:linear-gradient(135deg, #5a2d45, #8b4a6b); }
+        .avatar-halforc { background:linear-gradient(135deg, #4a5a2a, #6b7a3a); }
+        .avatar-halfling { background:linear-gradient(135deg, #8a5a2a, #c4854a); }
+        .avatar-dragonborn { background:linear-gradient(135deg, #7a5a10, #b8860b); }
+        .avatar-default { background:linear-gradient(135deg, #4a3e30, #6b5e4e); }
+        .avatar-gnome { background:linear-gradient(135deg, #5a4a30, #8a7a50); }
+        .avatar-aasimar { background:linear-gradient(135deg, #5a6a7a, #8a9aaa); }
+        .card-body { padding:14px 16px; flex:1; display:flex; flex-direction:column; gap:6px; }
+        .card-name { font-size:1.15rem; font-weight:700; color:var(--gold-light); }
+        .card-meta { font-size:0.85rem; color:var(--text-dim); display:flex; flex-wrap:wrap; gap:4px 10px; align-items:center; }
+        .dot-sep { color:var(--border-light); }
+        .card-tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:4px; }
+        .card-tag { font-size:0.7rem; padding:3px 10px; border-radius:50px; background:rgba(201,169,110,0.08); color:var(--text-dim); border:1px solid rgba(201,169,110,0.15); }
+        .card-level-badge { font-size:0.75rem; font-weight:700; padding:2px 10px; border-radius:50px; background:rgba(201,169,110,0.15); color:var(--gold-light); }
+        .rule-badge { background:rgba(201,169,110,0.12); color:var(--gold-light); font-size:0.7rem; padding:2px 10px; border-radius:50px; font-weight:600; }
+        .card-slogan { font-size:0.8rem; color:var(--text-muted); line-height:1.5; margin-top:4px; font-style:italic; }
+
+        .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; opacity:0; pointer-events:none; transition:opacity 0.3s; backdrop-filter:blur(4px); }
+        .modal-overlay.active { opacity:1; pointer-events:auto; }
+        .modal-dialog { background:var(--bg-modal); border-radius:var(--radius); max-width:680px; width:100%; max-height:85vh; overflow-y:auto; box-shadow:var(--shadow-modal); border:1px solid var(--border); position:relative; }
+        .modal-close { position:sticky; top:12px; float:right; z-index:10; width:38px; height:38px; border-radius:50%; background:rgba(0,0,0,0.6); border:1px solid var(--border); color:var(--text-dim); font-size:1.3rem; cursor:pointer; display:flex; align-items:center; justify-content:center; margin:12px 12px 0 0; }
+        .modal-body { padding:8px 28px 30px; clear:both; }
+        .modal-header { display:flex; gap:16px; align-items:flex-start; flex-wrap:wrap; margin-bottom:20px; }
+        .modal-avatar { width:100px; height:100px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:2.5rem; font-weight:700; color:#fff; overflow:hidden; border:3px solid var(--border-light); }
+        .modal-title h2 { font-size:1.7rem; color:var(--gold-light); }
+        .modal-subtitle { color:var(--text-dim); font-size:0.9rem; }
+        .modal-info-grid { display:grid; grid-template-columns: repeat(auto-fill, minmax(130px,1fr)); gap:8px; margin-top:10px; }
+        .info-item { background:rgba(255,255,255,0.02); border-radius:var(--radius-sm); padding:10px 12px; border:1px solid var(--border); }
+        .info-label { font-size:0.7rem; text-transform:uppercase; color:var(--text-muted); }
+        .info-value { font-weight:600; color:var(--text); }
+        .modal-section { margin-top:20px; padding-top:15px; border-top:1px solid var(--border); }
+        .modal-section h3 { font-size:1rem; color:var(--gold); margin-bottom:10px; }
+        .appearance-block { background:rgba(255,255,255,0.015); border-left:3px solid var(--gold-dark); padding:16px; border-radius:var(--radius-sm); font-style:italic; color:#d5c9b0; white-space:pre-line; }
+        .appearance-image-wrap { margin-bottom:16px; border-radius:var(--radius-sm); overflow:hidden; border:1px solid var(--border); background:#1a1410; }
+        .appearance-image-wrap img { width:100%; height:auto; display:block; object-fit:contain; max-height:400px; background:#0d0a06; }
+        details.modal-story { margin-top:8px; }
+        details.modal-story summary { color:var(--gold); cursor:pointer; font-weight:600; user-select:none; }
+        .story-content { margin-top:8px; max-height:300px; overflow-y:auto; padding-right:8px; }
+        .story-content p { color:var(--text-dim); line-height:1.8; white-space:pre-line; }
+        @media (max-width:768px) {
+            .cards-grid { grid-template-columns: repeat(auto-fill, minmax(200px,1fr)); }
+            .modal-body { padding:8px 16px 24px; }
+            .modal-avatar { width:70px; height:70px; font-size:2rem; }
+        }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <h1>🗡️ Essi的跑团pc们</h1>
+        <p class="subtitle">D&D · COC · 其它</p>
+    </header>
+
+    <div class="main-container">
+        <div class="search-bar-wrapper">
+            <div class="search-input-wrap">
+                <span class="icon-search">🔍</span>
+                <input type="text" class="search-input" id="searchInput" placeholder="搜索角色名称、种族、职业..." autocomplete="off">
+            </div>
+            <button class="btn-reset-all" id="btnResetAll">✕ 重置全部</button>
+            <span class="result-count" id="resultCount">共 <strong>0</strong> 个角色</span>
+        </div>
+
+        <div class="rule-bar" id="ruleBar"></div>
+        <div class="filter-section" id="filterSection"></div>
+        <div class="cards-grid" id="cardsGrid"></div>
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-dialog">
+            <button class="modal-close" id="modalClose">✕</button>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ---------- 角色数据（class 为主职业，subclass 为子职） ----------
+            const characters = [
+                // DND 角色
+                { 
+                    id:1, 
+                    rule:'DND', 
+                    name:'Krosis', 
+                    race:'卓尔精灵', 
+                    class:'吟游诗人', 
+                    subclass:'剑舞学院', 
+                    level:3, 
+                    alignment:'混乱中立', 
+                    gender:'女', 
+                    age:80, 
+                    appearance:'疲惫的打工人一枚', 
+                    backstory:`Krosis曾是米兹瑞姆家族的贵族，按照卓尔的传统进入蜘蛛教院学习罗丝的教义，尽管她从小就对音乐有着某种特别的热爱。就像其它贵族女性一样，她本该成为一名罗丝的女祭司。
+然而，在一次去地表的行动中，她却在混战中被伊莉丝翠的信徒抓住，为了生存，Krosis假意被伊莉丝翠所感化，在与伊莉丝翠信徒相处的过程中，她也逐渐了解并适应了地表的生活方式，而在夜晚看着伊莉丝翠信徒们起舞祷告时，她也会在一旁弹奏起心爱的鲁特琴，享受这从未有过的惬意与自由。
+当伊莉丝翠的牧师终于要求Krosis向伊莉丝翠宣誓效忠时，她却趁着夜色仓皇逃走。既无法接受伊莉丝翠，觉得她过于软弱，又不能也不愿继续从前侍奉罗丝的生活，Krosis时常对自己的信仰感到彷徨。
+盗贼，诗人，佣兵......经过了一段时间的流浪生涯，Krosis最终在机缘巧合下加入了达耶特佣兵团（Bregan D'aerthe），作为一名少见的卓尔吟游诗人。
+
+krosis原本是个十几级的强大牧师，在罗丝不鸟她之后牧师等级都没了，只剩3级吟游诗人等级了，但凭借自己业务水平和经验能力，还是在达耶特佣兵团干的风生水起，节节高升。
+达耶特佣兵团最近搞了个大项目，要在深水城开个酒馆，并且初定为sm主题酒馆来迎合大众喜好，即使krosis并不喜欢sm，在魔索布莱城的时候就不喜欢，每次女祭司抽人的时候她都是假意迎合。
+krosis原本以为地表人天真愚蠢而可爱，没想到离开了罗丝，还有第二关，地表竟然有劳薇塔这种神的存在……
+但上进的krosis还是接下了这个项目。凭借她高超的业务水平与女卓尔的噱头把酒馆经营的如火如荼。虽然她每天都很累，上班好累，她一点都不想抽人，只想弹鲁特琴唱歌。
+有一天，她遇到了一只小猫，krosis觉得地表的这种物种真是太可爱了，何况它还在一直撒娇，就把它随手捡回酒馆养着。没想到这不是猫🐱，而是一只幻身灵——幼年期的梅法拉。没办法，她还是把梅法拉继续养着了。
+结果梅法拉在酒馆耳濡目染，信奉上了劳薇塔，天天逼她跟自己玩sm，为了维护sm酒馆主理人形象不得不屈从于梅法拉的淫威之下。
+krosis更心累了！！！
+终于有一天krosis累的受不了了，她不禁思考这一切的意义是什么。于是来到地下室向罗丝祈祷：“我草罗丝，回应我，把我的牧师等级还回来吧，这日子我实在过不下去了，魔索布莱城简直是天堂吧！地表太可怕了……”罗丝并没有回应她，而梅法拉偷看到这一幕，认为krosis的女主人形象破灭了，又听见krosis的鞭子在对自己说话，就抽了她一顿，翻身当S了。
+而在krosis的视角，就是梅法拉莫名其妙把她抽了一顿，还把她鞭子拿走当自己宗主了（虽然那个鞭子之前天天对她说话，但说的都是什么“抽人！”“抽人！！”，她快听吐了，所以完全置若罔闻完全没回应过），然后就跑路了，她心里大喜，终于把这活阎王送走了。
+就在她志得意满要开始自己的美好新生活时，
+没想到几周之后梅法拉巴洛维亚补习班龙王归来，直接变成十级邪术师。
+梅法拉：“把酒馆给我”
+krosis完全懵逼了，“啊？”
+梅法拉：魔能爆。
+krosis：“我妈都没这么打过……哦不对，我妈比这打的狠多了。”（krosis心想干脆破罐子破摔吧，开启吟游诗人嘴臭垃圾话模式）“没使劲吗？”
+于是她被梅法拉狠狠打了一顿。
+最终梅法拉还是把她的酒馆抢了。
+但酒馆如上所述是达耶特佣兵团的不是她的，贾拉索开始pua她，于是她开始了苦命的打白工之旅。`, 
+                    personality:'疯的是我，还是这个世界？', 
+                    tags:['不想上班','SM害了我','罗丝再爱我一次'], 
+                    imageUrl:'images/Krosis.jpg', 
+                    appearanceImage:'images/Krosis_f.png' },
+
+                { 
+                    id:2, 
+                    rule:'DND', 
+                    name:'Nocturnal', 
+                    race:'卓尔精灵', 
+                    class:'战士', 
+                    subclass:'魔射手', 
+                    level:5, 
+                    alignment:'混乱中立', 
+                    gender:'女', 
+                    age:30, 
+                    appearance:'非主流哥特叛逆少女', 
+                    backstory:`“我的射程是四百尺”“-5+10！”“动作如潮”
+无论你身处何方，魔索布莱永傍夜旁；
+无论你欲往何处，魔索布莱仍是故乡
+诺克图娜尔（Nocturnal）是个在出生在地表、生活在地表的卓尔精灵，她的家人都信奉着幽暗少女伊利斯翠，但是诺克图娜尔从小便向往着魔索布莱城的刺激生活，鄙夷她亲族爱好和平的天真，她时常感受到来自魔索布莱城的呼唤，将成为一名罗丝的女祭司作为自己的毕生夙愿。
+于是她在二十几岁时便离家出走，作为佣兵游走于各个城镇之间，（按照自己的理解）传播罗丝的教义。
+她最喜欢的战斗方式是骑在飞天扫帚上射箭，来弥补自己没有卓尔贵族家徽中浮空魔法的遗憾。
+但是罗丝从未回应过她的祷告，她到底还是个从未经历过真正的尔虞我诈的小卓尔，殊不知她所带来的那点混乱，跟真正受罗丝宠爱的卓尔比，实在微不足道。`, 
+                    personality:'中二病', 
+                    tags:['强度的美感','飞天扫帚','罗丝再爱我一次'], 
+                    imageUrl:'images/Nocturnal.png', 
+                    appearanceImage:'images/Nocturnal.png' },
+                    
+                {
+                    id:3,
+                    rule:'DND',
+                    name:'Mephala',
+                    race:'幻身灵',
+                    class:'邪术师',
+                    subclass:'咒剑',
+                    level:10,
+                    alignment:'混乱中立',
+                    gender:'女',
+                    age:20,
+                    appearance:'听说巴洛维亚有impart我就来了。',
+                    backstory:`为了寻找失踪的朋友兼pl拉拉，梅法拉从妖精荒野来到了费伦，来到了深水城肮脏的贫民窟。
+作为一个孤儿，她无处可去；作为一个幻身灵，她无处可留。
+小猫、小狗、小孩，梅法拉会变成一切讨人喜欢惹人怜悯的形象，在乞讨中生存着。
+流浪的日子终止于巨魔颅骨巷的一个黄昏，她看见一个装潢阴森可怖的酒馆，但酒馆的门前却站着一位她所见过最美丽最高贵的女士，那位女士有着暗夜般的肤色，如瀑布般柔顺的银白色长发，她手持利鞭，嘴角挂着若有若无的微笑。
+梅法拉呆立在原地，不自觉地模仿起那位女士的模样，她的银发，她的红瞳……
+她看见了她，但只是饶有兴致地歪头，“跪下”，她冷冷地命令。
+自此，女士收留了梅法拉，她的名字叫Krosis。
+
+Krosis，Krosis，梅法拉至今仍会轻轻默念这个名字，她的导师，她的主人，苦痛的本质，欢愉的源头，消逝的过往。
+Krosis曾是魔索布莱城高阶家族的女祭司，至于为何会在深水城开酒馆，她从来不肯告诉梅法拉。之后的日子里，Krosis教导着梅法拉调教的艺术，欺诈的技巧，而幻身灵独特的种族天赋也为这残酷的游戏平添几分情趣。不过，Krosis从不允许梅法拉变成女卓尔，于是大部分时间里，她都以男卓尔的形象匍匐在导师脚边，而Krosis大笑着挥出鞭子，仿佛回到了魔索布莱城权势滔天之时。夜深人静之时，梅法拉偶尔会偷偷变幻成Krosis的模样，学习她高傲的姿态、嚣张的笑容。
+世人皆为权欲所惑，我为痛苦所惑。女主人的皮鞭是最甜美的甘霖，赐我以喜悦，令我愿为之欢愉而死。
+
+如此纯粹神圣的日子并没有持续太久，梅法拉注意到Krosis越来越少地出现在酒馆，她总是在很晚的时候风尘仆仆地回来，一脸怒意与疲惫，她变得偏执易怒，不再与自己探讨痛苦的艺术，而是自顾自地念叨着权势与荣耀。梅法拉不止一次地在深夜听到她跪在自己的房间里，绝望无助地乞求罗丝的回应。
+又是这样一个夜晚。梅法拉突然听见一声冰冷的嗤笑在耳边响起，“罗丝？呵呵呵，真可笑。”她环顾四周，发现竟然是Krosis的鞭子在对自己说话，每个字在她的耳边响过，都像是一道极致痛苦极致甜美的鞭笞。
+梅法拉曾经向导师询问自己能否成为像她一般的罗丝祭司，但Krosis就像是听到了什么天大的笑话般，以一种罗丝高阶祭司特有的残忍微笑看着她，轻蔑地吐出一句“Iblith”（卓尔语。卓尔对非卓尔的侮辱称呼）
+“罗丝只不过视痛苦为混乱的手段。你想要的，到底是痛苦，还是混乱？”
+“接受我的力量，感受真正的苦痛，赞美自愿之鞭劳薇塔”
+梅法拉发现自己不知何时已握住了那鞭子，布满荆棘的鞭柄灼烧着她的双手。她褪去男卓尔的伪装，以女王的姿态阔步闯入Krosis的房间——后者此刻正匍匐在罗丝圣像的脚边，卑微地乞求蛛后的宽恕。
+祷告被打断，Krosis惊魂未定地慌忙找寻着武器。梅法拉只是俯视着她，以最温柔的声音说：“你真可悲。”，接着用手指轻轻抹去Krosis眼角的泪水，“你曾教导我，没有什么是比女主人的眼泪更可悲的东西了。”
+
+梅法拉再次踏上了流浪的旅途，只是，她再也不会变成卓尔了。`,
+                    personality:'SMMMMM——',
+                    tags:['王牌空战','See you again','SM','梅法拉酒馆','宗主嫁给我'],
+                    imageUrl:'images/Mephala_a.png',
+                    appearanceImage:'images/Mephala_f.png' },
+
+                {
+                    id:4,
+                    rule:'DND',
+                    name:'Mephala（未来宗主版）',
+                    race:'幻身灵',
+                    class:'邪术师',
+                    subclass:'咒剑',
+                    level:5,
+                    alignment:'混乱中立',
+                    gender:'女',
+                    age:16,
+                    appearance:'她是我的！',
+                    backstory:`某天早上起床，梅法拉突然听见一个声音在脑海中响起，那个声音怒吼：“她是我的！”
+接着，未来的自己向梅法拉详细讲述了（添油加醋版的劳薇塔教义版的）巴洛维亚战记，并让梅法拉将这个充满罐头笑声的《施特拉德的诅咒》写成剧本发表，一定能火遍深水城，弘扬正能量，给人们带来快乐。
+但是剧院最近一直在出事，乐于助人的梅法拉只好去帮忙解决。
+她化身为宗主给她讲的故事中的角色们，踏上了帮助他人的旅途。`,
+                    personality:'我的剧本比歌剧魅影棒！',
+                    tags:['巴洛维亚','施特拉德','她是我的'],
+                    imageUrl:'images/M_a.png',
+                    appearanceImage:'' },
+
+                {
+                    id:5,
+                    rule:'DND',
+                    name:'Pelinal',
+                    race:'人类',
+                    class:'圣武士',
+                    subclass:'征服之誓',
+                    level:10,
+                    alignment:'守序邪恶',
+                    gender:'男',
+                    age:18,
+                    appearance:'经济学把我害惨了！',
+                    backstory:`“你经常去滨海区吗？哦，我在说什么，你当然不了~”
+“听你口音是南部区的吧，还算不上深水城人。”
+佩林纳尔出生于深水城名门望族——白芒家族，他们垄断着深水城的板甲生意，因此也被人们称作“板甲世家”。其家族表面光鲜亮丽，背地里却通过贪污腐败、非法敛财聚集了一大批财富，跻身于深水城最富有的家族之一。
+佩林纳尔也如同他的家族一样，金玉其外，败絮其中，他年纪轻轻，外表清纯美丽，却自私自利、目中无人，几乎集合了贵族的全部缺点。
+
+佩林纳尔还记得，16岁那年，深水城的冬日下着鹅毛大雪，他的母亲召开了月度家族例会，与儿女讲论权力。俄而板甲至，母欣然曰：“板甲纷纷何所似？”兄子霍尔曰：“GP空中差可拟。”佩林纳尔曰：“未若抛瓦(Power)因风起。”母大笑乐，诫佩林纳尔曰：“Power Is Power”，这也是他们家族的族语。
+世子之争，向来如此，作为家族幼子，他拼命想要证明自己的实力。
+在那天，佩林纳尔向着暴政之主、板甲之王班恩立誓，“掐灭希望，铁腕统治，力量至上。我当以剑刃为家族开路，以板甲为您效忠。我的国必当降临：人都尊我之名为圣，我的旨意行在地上，如同行在天上。”
+
+之后，佩林纳尔便踏上了完成家族成人仪式的道路。即，带着0gp上路，通过各种邪恶手段，无论是强取豪夺还是零元购获得人生中的第一套板甲。
+他自信满满地上路，却忐忑不安地归来，盘算着如何夸大自己做的坏事。
+果然，一进家门，他就看见母亲铁青的脸和手上拿着的一大把账单，都是佩林纳尔在板甲历练中欠下的。母亲随手撕毁了那些账单，盯着佩林纳尔露出一抹残忍的微笑：“这些账单我先不提了，说说看你身上的板甲是怎么搞到手的吧？”
+“我利用了一个法师的贪婪……我瓦解了一场内部阴谋，这是他作为臣服者的……”（狂野逐羊）
+“够了！”母亲猛地站起，将账单的碎片甩在他那张美丽的脸上。
+随之而来的是一道响亮的至圣斩。
+佩林纳尔吃痛地捂住自己的伤口，给自己偷偷上了个圣疗。（因为至圣斩是亮的，圣疗也是亮的，所以佩林纳尔成功躲过了母亲的至圣斩如潮）
+母亲冰冷的手指捏住了佩林纳尔的下巴，迫使他直视自己的双眼——同样的蓝色，却多了3分锐利3分薄凉4分残忍。
+良久，女人无奈地叹了口气，“你出卖劳动力获得货币，但是剩余价值却被那个奸诈的法师完全剥夺了！这样货币作为资本只会流入别人手中进行资本积累！你以为我们家族混到如今的地位都是靠出卖劳动力吗？你要知道，我们并不把剩余价值看作可变资本的产物，而是把它看作全部预付资本的产物或增加额，剩余价值也就取得了利润的形态。”
+“既然你这么喜欢帮助资本原始积累，那就去帮一个真正的大人物吧。”母亲抬手示意，管家立即呈上一个包装精美的合同。
+“斯特拉德，正在谋划着对巴洛维亚山谷的征伐。他需要最好的板甲来武装他的军团，而我们需要一个在当地盯着生意的眼睛。白芒家族在那里的投资不容有失。”
+佩林纳尔神色一变，刚想说些什么，就被母亲打断。
+“你要知道，我们要的不仅仅是那点差价。你最好不要再让我失望。”
+佩林纳尔回望了一眼家族在深水城的豪宅，最终什么也没说，沉默着离去。
+残阳似血，母亲皱眉看着他的背影，眼底闪过一丝担忧，但很快被决绝取代。
+就这样，佩林纳尔在18岁那年被贬谪到了巴洛维亚。`,
+                    
+                    tags:['板甲','微观经济学'],
+                    imageUrl:'',
+                    appearanceImage:'' },
+
+                {
+                    id:6,
+                    rule:'DND',
+                    name:'苏安尼奥·卜涌易',
+                    race:'复生者',
+                    class:'牧师',
+                    subclass:'和平领域',
+                    level:6,
+                    alignment:'守序善良',
+                    gender:'女',
+                    age:'???',
+                    appearance:'蒜鸟蒜鸟，人都死了',
+                    backstory:`我是巴尔之子，前世，我死于家族吃鸡大赛中，重生归来，我化身巴尔教团首位守序善良和平领域牧师。又是一年巴尔教团团圆饭之际，大过年的，来都来了，人都死了，我一定调停老巴的家族矛盾！
+我看上去很可怕像是爱杀人爱吃人的魔鬼，但有一颗金子般的心。`,
+                    personality:'和平主义者。',
+                    tags:['巴尔之子','蒜鸟蒜鸟，都不容易'],
+                    imageUrl:'',
+                    appearanceImage:'' },
+
+                {
+                    id:7,
+                    rule:'DND',
+                    name:'Lala',
+                    race:'仙灵',
+                    class:'术士',
+                    subclass:'狂野魔法',
+                    level:2,
+                    alignment:'混乱中立',
+                    gender:'女',
+                    age:16,
+                    appearance:'3cm高仙灵。',
+                    backstory:`“不想成为九狱之主的仙灵不是好魔鬼”
+拉拉的全名叫拉玛耶Lamae。
+她虽然是个仙灵，但她的毕生梦想是成为九狱之主，因为她觉得跟别人签契约很酷很装逼，不过她本性并不坏，她所理解的魔鬼就是可以随心所欲地跟别人作一些无害的恶作剧。
+这个梦想起源于拉拉的幻身灵朋友梅法拉，梅法拉是一种风靡妖精荒野的桌游——“人与办公室”的DM，德高望重，自称曾经周游过费伦。梅法拉和她的朋友们在妖精荒野每天除了跑团就是跑团，包括《上海：offer劫》《上海：蜜雪冰地城》《大资本家的祝福》《东方明珠之钥》《大东北：长白山神的雾凇》《北京大学：计算机研习》《深圳：坠入塔克拉玛干》……
+
+在拉拉游玩过梅法拉开的团《深圳：坠入塔克拉玛干》之后，就深深着迷于塔克拉玛干的现实原型——阿弗纳斯，并对“这九狱到底你是主还是我是主”的宫廷斗争着迷不已（中二病犯了）。
+之后，拉拉团也不跑了，恶作剧也不作了，日复一日地研究起如何成为九狱之主。
+经过多日的深思熟虑，她列出了如下计划：1.离开妖精荒野（最困难）。2.成为邪魔宗主的邪术师（首选阿斯蒙蒂斯）。3.成为魔鬼。4.推翻宗主，成为九狱之主。
+第一步不愧是最难的一步，拉拉等了很久很久也没有实现，直到某一天，她真的在妖精荒野遇见了阿斯蒙蒂斯（偶像来了！），魔鬼问“你渴望力量吗？”，拉拉看都没看就在契约签名处签下了“Lala”。落笔的瞬间，她感受到自己全身都流淌着力量，抬手一挥便打开了一道异界之门（没错！九环！），来到了费伦。
+不过，不得不说的是，其实契约并没有生效，一是因为拉拉其实叫“Lamae”，二是因为那个魔鬼是梅法拉假扮的，她只是想喊拉拉去跑团。
+拉拉以为自己是阿斯蒙蒂斯的邪术师，但其实她是个术士。
+至于那道异界之门是怎么回事，不如问问神奇的狂野魔法浪涌吧！
+
+在费伦游历的日子里，拉拉认识到了现实的险恶，无比向往人与办公室的生活，但她也结交了一系列新朋友，还给一个不知道是半羊人还是提夫林的游荡者发了offer（签契约）。
+有一次在酒馆中，她看到一个矮人，就随口讲了一个矮人笑话，但没想到那个矮人竟然是个鬼婆，矮人鬼婆狞笑着翻开仇恨之书，诅咒了拉拉，让她身高缩短三英寸，让拉拉原本只有十厘米左右的身高更加雪上加霜（只有3cm了现在）。
+“要想夺回自己的身高，就来巫光嘉年华吧。”说完鬼婆就消失了。`,
+                    personality:'爱讲矮人笑话',
+                    tags:['九狱之主','矮人笑话','微型生物'],
+                    imageUrl:'images/Lala_a.png',
+                    appearanceImage:'images/Lala_f.jpg' },
+
+                {
+                    id:8,
+                    rule:'DND',
+                    name:'Sil',
+                    race:'半血裔',
+                    class:'游荡者',
+                    subclass:'诡术师',
+                    level:5,
+                    alignment:'混乱中立',
+                    gender:'男',
+                    age:'11（转化时）',
+                    appearance:'一般路过小孩哥',
+                    backstory:`【假面：希尔】
+“For too long time I've been a stranger here~~”
+“人在经历伤痛前，都只是理想主义者。”
+希尔并不愿过多谈论自己的过往，他“自称”是来自深水城名门望族的少爷，看惯了深水城纸醉金迷的腐败生活，于是在十一岁生日这天离家出走，四处游历，行侠仗义。
+他说他一路跋涉来到冰风谷，是为了追随自己从小崇拜的偶像——冰风谷的游侠崔斯特，力所能及地帮助他人，顺便成就自己的传奇。
+希尔总是穿着宽大的黑色斗篷并用面罩遮住自己的大半张脸，他说这是为了掩盖自己未成年的身份，不然连酒馆都进不了。
+什么？你说为什么我的角色卡上写着种族是半血裔？哈哈，你是肯定看错了，别逗我这个11岁一般路过小孩哥笑了。
+
+【假面之下】
+在很多年以前，独林镇生活着一个普通而幸福的家庭，这家的孩子马丁是个招人喜爱的小男孩，他金色的卷发是正午时分的阳光，他蓝色的眼睛则像港口的海水波光粼粼。
+都说独林镇是罪犯骗子游荡者的聚集地，但马丁却认为这座小镇也有其安宁美好的一面。
+今天是他的十一岁生日，他一大早就和自己的青梅竹马约会去了，而母亲则在身后嘱咐他早点回家吃晚饭。
+他们来到只有彼此知道的秘密基地，谈天说地，从现在到未来。
+马丁说，以后想去深水城的黑杖学院学习，去看一看只存在于书本中的大城市。
+“成为十镇首位大法师之后，可别忘了我啊~”对面调笑道，“对了，我最近捡到了一本法术书……”
+之后的事情，希尔不愿意再去回忆了。
+法术失控了，马丁被转化为了一个半血裔，二人当时都没有意识到发生了什么，只是马丁蓝色的眼睛变成了血红色，他们惶恐不安地回家，晚饭时马丁嗜血的欲望突然爆发，咬死了自己的父母。
+他已经快忘了那位旧情人的脸，但他每日每夜都会梦见对方惊恐的尖叫，自己变冷的体温，以及...家中触目惊心的血迹……
+他离开了独林镇，似乎也没有别的选择。
+他一路漂泊，以盗窃为生。
+他染黑了自己的金发，改名为希尔，抛下过去的一切，换上假面的伪装。
+他终于来到了深水城，只不过是在深夜的贫民窟里猎杀落单的路人。
+极少数时候，他也会卸下伪装，看向黑杖塔的方向，幻想着自己不一样的人生。
+也会想起十镇那位旧情人，在港口为他送行时，TA悲戚地向水中抛下一束迷迭香。
+TA说，“莫失莫忘”`,
+                    
+                    tags:['我草有纯爱','胃疼剧情'],
+                    imageUrl:'images/Sil.png',
+                    appearanceImage:'images/Sil.png' },
+
+                {
+                    id:9,
+                    rule:'DND',
+                    name:'Lucien',
+                    race:'半精灵',
+                    class:'圣武士',
+                    subclass:'破誓者',
+                    level:4,
+                    alignment:'中立邪恶',
+                    gender:'男',
+                    age:30,
+                    appearance:'卖钩子的',
+                    backstory:`I'm scared of what's inside my head, what's inside my soul
+I feel like I'm running but getting nowhere
+Fear is suffocating me, I can't breathe
+I feel like I'm drowning, I'm sinking deeper
+White light fades to red
+As I enter the city of the dead
+Rex tremendae majestatis
+Qui salvandos salvas gratis
+Salve me fons pietatis
+Salve me fons pietatis
+
+戒戒你好，我曾经是一名圣武士，来自德拉肯海姆名声显赫的大贵族，或许你曾经听说过我和我的家族，我们都曾见证过更好的日子不是吗，但如今那一切都随风而逝了。
+
+我叫路西恩(Lucien)，我的孪生妹妹叫路西娅(Lucia)，我的母亲是一个强大的法师，我的父亲则是德拉肯海姆德高望重的贵族家主。
+小时候，我的妹妹就展示出了魔法天赋，我的妹妹与我很亲近，但是当她的天赋被紫晶学院所察觉时，我们不得不与她分别，她独自前往紫晶学院接受魔法训练。
+妹妹离开时，她紧紧握着我的手，坚定地表示总有一天她会作为宫廷魔法师再次回到家族。她将家族纹章分为两半，郑重地将其中一份交予了我，我们终将重逢，她说。
+
+后来，我遵从教会的指引，成为了一个侍奉神圣之火的圣武士，加入了白银骑士团。
+1111年，那一年，我16岁，前途无量，天真正直，除了花钱有点大手大脚外几乎没有别的缺点，而当时的我也并不觉得这是什么缺点，我的家族足以支持我的一切支出。
+1111年，秋潮之月16日，我永远不会忘记那个日子，我刚跟随骑士团结束了一个任务，在某座城市里放松休息，我看见一个限量魔法板甲，价格6000gp，这不算什么，我买下了板甲，像往常一样让老板将账单寄回德拉肯海姆，我的姓氏已足以为我担保。
+我回到酒馆，与同事们一同谈天说笑；之后，那天晚上发生的事情，每个人都知道，1,111年，秋潮之月16日晚上8点13分，陨星撞击了德拉肯海姆。
+我看见刺目的光将夜晚照得雪亮，所有人都朝德拉肯海姆的方向张望着，惶恐不安地窃窃私语。
+那是什么？那里发生了什么？
+灾难降临了。
+我的内心乱作一团，我隐隐约约感受到有些事情被永远地改变了，只是我还看不见迷雾笼罩的未来。
+我的母亲是如此强大，她大概已经带着家人传送到了安全的地方吧。神圣之火啊，我面色苍白地祈祷。
+我不知道该做些什么，于是我回到旅店的床，任由沉默的黑暗将我吞噬，我不知道这是我最后一次安稳地在床上安眠。
+
+第二天，有关德拉肯海姆更清晰的消息传来，也有些幸存者来此避难。我焦急地打听父母的消息，在一片混乱中我没能获知任何确切的信息，我只知道我再也回不去德拉肯海姆了，我的家乡毁灭了。
+我该做些什么？我与骑士团的同事们帮忙安顿着逃来的幸存者，通过忙碌麻痹自己焦虑不安的心境，一整个白天我几乎没有说话，默默等待着母亲的短讯术，或是别的什么法术神术都好。
+一整天白天，我的心中空空如也，没有熟悉的消息，母亲曾是多么一个喜欢用短讯术烦我的人啊。
+夜晚再次到来，我依旧坐在角落里等待着，今晚的酒馆已经不再如昨天般充斥着快活的气氛，难民七七八八地躺在地上，时不时传来一些哭泣声与祈祷声，除此之外就是冰冷的死寂。
+我最好的朋友也是我的同事加雷斯坐到了我的身旁，他没有说话，只是轻轻搂住了我的肩膀，他是我的发小，他在德城的家人也同样生死不明。但他就是这样一个人，即使自己被刺穿，也要去安慰别人。
+
+之后的一周，我与加雷斯忙于救灾工作，四处奔波，同时拼命地打探着消息，负面的消息越来越多，但我仍然不愿相信。我的父母都是那样的好人，神圣之火会庇佑他们。
+一周后，那个板甲商人便带着一伙全副武装的佣兵找到了我，账单并没有随城市一起灰飞烟灭，而那套板甲，早已被我低价卖掉换取了必要的物资，赠送给了沿路的灾民。
+商人是“女王的兄弟们”的成员，他威胁我一个月内必须还钱。
+随后，更多的人带着更多的账单出现了：家族在其他城市的贸易伙伴、曾为我们供应物资的商会。
+我不得不开始正视那些数字，斤斤计较于几金币的得失，省吃俭用，风餐露宿，幸好加雷斯一直陪伴在我的身旁，我们曾经的人生都随德城一同湮灭了，如今只有彼此能够依靠。
+
+最初，我还试图在教团中寻找慰藉。我祈祷、哀悼、试图用仅存的贵族尊严去掩盖口袋里的空虚。生活很艰难，但我带着父母的教诲，圣火的规训，好友的陪伴依旧坚强生活着。
+
+那天我省吃俭用了一周，在酒馆里拿着省下的几枚铜币买了一杯劣酒，如此粗劣的酿造工艺，我只觉难以下咽。
+然后我遇见了马林，他在酒馆暗处观察着我，接着自信地坐到了我的旁边。
+他是个混蛋，但我当时觉得他是个圣人。他吩咐老板给我来了一份最好的美酒，即使这比不上我家族酒窖的万分之一，但当时的我喝来却犹如琼浆。
+我们慢慢熟悉起来，从朋友到恋人，在骑士团冰冷的教条之外，他给了我最需要的温暖与慰藉。
+他对我说，路西恩，你不该在这贫民窟里流浪，你的血脉注定你要重回高位，相信我，我会带你重振过去的辉煌。
+他带我去了那些阴暗、潮湿但充满（虚假）希望的地下赌场。最初的一场大胜让我以为那是神圣之火的眷顾——我赢回了三千金币。我甚至开始计划还清那件板甲的欠款，重振家族。
+如今的我悟出了一个道理，赢钱才是最恐怖的，我总以为自己能收手，但沉没成本只会累计的越来越多。
+当时的我并不明白，一切馈赠早已表明了价码，我越陷越深，接下来的三个月，我输掉了一切，我剩下的金币，我母亲留给我的最后一件首饰，甚至是我作为圣武士的荣誉。
+
+那个下雨的深夜，我输掉了一切，债主找到了我，我恐惧骑士团的人发现我所做的事情，惊慌失措地找到了马林那里，“既然你没有钱”，马林用他那双曾经温柔的手捏住我的下巴，眼神里满是令人作呕的贪婪，“你还有这张漂亮的半精灵的脸。你应该知道，那些藏在阴影里的买家，最喜欢亵渎你这种自命清高的圣武士。”
+
+我没有反抗。那一刻，我心底的某种东西已经彻底碎了。
+
+马林将我推向一个又一个客人，其中不乏曾经与我家族熟识的贵族。
+白天我佯装着什么都没有发生，继续混迹在骑士团中，晚上则在客人的床榻上迷失。
+我出卖肉体换来的每一枚金币，都迅速消失在马林的赌桌和那些廉价的劣质酒里。
+
+表面的体面终结在那一天。
+马林让我去搞仙人跳，谁知客人竟然有点人脉，直接报警拉来了骑士团的一个成员要来抓我们，马林面色阴沉，表情凶狠，他向我暗示发起突袭，将这两个人直接灭口。
+而我照做了。
+马林割破了客人的喉咙，我的剑则刺穿了那位骑士的身体，他似乎很惊讶，愣在原地没有还手。
+他为什么不格挡？为什么不反击？我的理智被淹没了，我颤抖着，又刺出一剑。
+他倒在地上，我掀开他的头盔——那是……那是一张我再熟悉不过的脸，那是加雷斯。
+他清澈的眼睛悲伤地看着我，他说了些什么，但我已经听不清了。
+我惊慌失措地跪在他面前，我呼唤神圣之火，我试图使用疗伤术，让那神圣的光挽救他的生命。
+回应我的，只有死一般的寂静。
+只有指尖令人绝望的冰冷。
+那一刻我才意识到，我什么时候破的誓？是第一次躺在陌生人身下时？还是第一次在赌桌上推出所有筹码时？
+
+他死在我的怀里，眼神里满是不可置信。
+我看着他，心境复杂，极致的痛苦过去了，命运的无力与哀伤，之后是虚无，以及，疯狂的解脱感。
+马林在一旁剥下了他身上的财物，甚至连他脖子上的圣徽都没放过。
+既然光不救你，我对着他的尸体哭着，又笑了起来，那就让金币救我吧。
+
+我心中的最后一丝光明也流逝了。
+
+然后我就彻底黑化了，我残忍地欺骗并杀害了每一个识破我罪行的昔日同僚。
+最终我的这些罪行败露了，我被赶出了骑士团。
+我在街道上浑浑噩噩地流浪，为了一枚金币我可以去做任何事情，无论是出卖肉体，还是抢劫谋杀。
+我加入了“女王的弟兄们”，那个臭名昭著的犯罪帝国，既是受害者，也是加害者。
+
+
+日子就这样一天天过去，每天都像末日。
+1126年，我在某个小镇的酒馆遇见了一个穿着华丽长袍的贵妇，她慢慢摇晃着杯子里昂贵的酒品，举止优雅，尽显贵族气质，我顿时嗅到了商机，挤出一个完美的微笑，熟练地上去推销自己。
+她停住了，慢慢地转过身。
+当那张脸完全展现在我面前时，我感觉仿佛有一把匕首刺入了我的瞳孔。
+那是一张与我几乎一模一样的脸。
+那是路西娅。
+
+她看到我如今堕落的样子，与我断绝了关系。
+我不在乎，我早就一无所有了，但我为什么仍在流泪呢？
+路西娅说的很对，该死的人没死，不该死的却死去了。
+加雷斯曾在最后一刻对我说，即使这样，也不要向残酷的命运屈服，总有一天这痛苦会痊愈，这哀伤会像海市蜃楼一般烟消云散。但是我看不见救赎，这个世界再也不会如昨日了。
+
+是时候结束这场闹剧了，是时候结束这一切了。
+我决定回到德拉肯海姆，我要在最深的黑暗里，在那些扭曲的变异与污秽中，找到我最终的审判。如果这个世界已经没有正义，那就让我和这座被诅咒的城市一起，彻底沉沦进永恒的虚无。
+仁慈的主啊，请许我以救赎吧。
+正义的圣焰，请予我以审判吧。
+我大笑着，跨过了德拉肯海姆残破的城门。
+
+
+（妹妹其实也因为德拉肯海姆的毁灭黑化了。她表面上是紫晶学院冉冉升起的新星，其实早已陷入偏执的疯狂，学习研究禁忌的死灵法术，试图复活父母以及报复社会。同时，她视我为家族之耻，一直试图暗中杀了我）
+（那一天的德拉肯海姆是这样的，我的母亲本可以在那天带着家人一走了之，但她和父亲却选择留下来，试图拯救更多的人，他们是如此高尚的人，但是世道已经永远改变了，善良如今只有死路一条，或许他们死在夜幕降临前也是一种幸运。
+之后也总是有人说我的家族怎会出了我这样一个败类，而我只是报以疯狂的大笑。）`,
+                    tags:['个人恶俗xp产物','戒戒你好'],
+                    imageUrl:'images/Lucien.png',
+                    appearanceImage:'images/Lucien.png' },
+
+                {
+                    id:10,
+                    rule:'DND',
+                    name:'Vaermina',
+                    race:'提夫林',
+                    class:'牧师',
+                    subclass:'光明领域',
+                    level:5,
+                    alignment:'守序邪恶',
+                    gender:'女',
+                    age:18,
+                    appearance:'不管了不管了，火球术',
+                    backstory:`瓦尔迷娜在一个雷雨交加的夜晚，随机生成在了瑟雷恩的边境，而不是一般情况下会出现提夫林的地方。预言说，Bel Shalor将通过她瓦解教会。
+瑟雷恩边境圣殿的主教埃琳娜不忍杀害一个孩子。那个女人违抗了上层的命令，把瓦尔迷娜留在圣坛下，用圣歌和经文养大，认为银焰可以感化所有人。
+
+表面上，瓦尔迷娜是最勤快的学徒最虔诚的祭司。但是Bel Shalor的声音却从未停息，嘲笑修士们的恐惧。他说光是征服的利刃。
+
+瓦尔迷娜拼命压制着自己嗜血的天性，她不想让埃琳娜——那个她视作母亲的女人失望。
+
+直到一场意外夺走了埃琳娜的命。那些修士们终于找到了出口，纷纷指责这是瓦尔迷娜干的，预言成真了。
+
+登上审判台时，Bel Shalor的声音彻底爆发了，瓦尔迷娜不再抗拒。
+
+那一晚，圣殿的钟声被惨叫声盖过。她释放出强大的光明力量，她狂笑着，让人们见证光明领域牧师的威力。教堂在高温中熔化、坍塌。最后，瓦尔迷娜只是静静地站在废墟上，看着那些指责者化为灰烬，感受着前所未有的宁静与满足。
+
+如今，瓦尔迷娜仍然穿着银焰的牧师袍，行走在这片大陆上。她侍奉真正的光。有人说，Bel Shalor was an inspiration for the Shadow（来自wiki）. 光明，本就是极端的阴影，不是吗？`,
+                    
+                    tags:['黑化'],
+                    imageUrl:'images/Vaermina.png',
+                    appearanceImage:'images/Vaermina.png' },
+
+                {
+                    id:11,
+                    rule:'DND',
+                    name:'Nahkriin',
+                    race:'卓尔精灵',
+                    class:'吟游诗人',
+                    subclass:'逸闻学院',
+                    level:5,
+                    alignment:'混乱中立',
+                    gender:'女',
+                    age:100,
+                    appearance:'vivo50',
+                    backstory:`“我是魔索布莱城首富，惨遭奸人陷害流落地表，vivo50助我回到魔索布莱城，我要夺回属于我的一切。”
+
+在魔索布莱城的贫民窟里打拼多年，纳克林白手起家（指把原本的酒馆老板杀了），终于成为了一名酒馆主理人。
+不过，要实现她的最终梦想——成为魔索布莱城首富，卖卖假酒显然是不够的，于是纳克林又花了数十年苦心经营，将酒馆打造为了一系列灰产混合体，走私诈骗高利贷，暗杀抢劫拉皮条，在地表每一条都是很刑的罪名，在奉行混乱的罗丝教义下却正是发家致富之道。
+就这样，生意越做越好，纳克林几乎建立了一支自己的公会，她本人也越来越得意忘形。
+即使自己不是贵族，但那些贵族不也照样要来自己这里购买情报（和假酒（不忘初心））？
+
+常在河边走，哪有不湿鞋，纳克林终于是将产业扩展到了不该扩展的地方，她试图通过某个绝密信息黑吃黑时，却没想到背后藏着的竟然是班瑞家族。
+没有体面的商战，也没有正式的审判，纳克林只是看着自己的酒馆在烈火中毁于一旦，然后在通缉令上看见了自己的画像。
+她侥幸逃出了魔索布莱城，在幽暗地域的荒野里凄惨地歌唱，“俺曾见纳邦德尔火升晓，东尼加顿菇开早，谁知道容易冰消。眼看他起朱楼，眼看他宴宾客，眼看他楼塌了~”
+但是纳克林的字典里没有放弃，她很快重整旗鼓，将目光投向了传说中的地表，据说那里的居民天真愚蠢，凭借她在地底磨砺出的经商才华，定能在那片愚昧落后充满阳光之地重建商业帝国。
+不过，纳克林最近似乎真的是被大失败之神诅咒了，就在她边唱歌边循着之前开辟的走私道路前往地表时，就碰见了一支卓尔巡逻队，队长没有被她vivo50的胡言乱语欺瞒到，而是抓住了这个可恶的通缉犯。`,
+                    personality:'赚钱！',
+                    tags:['vivo50','放我去深水城开酒馆！'],
+                    imageUrl:'images/Nahkriin.png',
+                    appearanceImage:'images/Nahkriin.png' },
+
+                {
+                    id:12,
+                    rule:'DND',
+                    name:'吵吵机器人',
+                    race:'自动侏儒',
+                    class:'吟游诗人',
+                    subclass:'悲剧学院',
+                    level:13,
+                    alignment:'混乱中立',
+                    gender:'无性',
+                    age:6,
+                    appearance:'哈基米南北绿豆',
+                    backstory:`下载劳薇塔教义后成为痛苦艺术家。`,
+                
+                    tags:['魔网把小孩害惨了！','SMMMMM'],
+                    imageUrl:'images/Annoy.png',
+                    appearanceImage:'images/Annoy.png' },
+
+                {
+                    id:13,
+                    rule:'DND',
+                    name:'拉塞尔',
+                    race:'阿斯莫',
+                    class:'圣武士',
+                    subclass:'复仇之誓',
+                    level:10,
+                    alignment:'守序中立',
+                    gender:'女',
+                    age:20,
+                    appearance:'代数结构与组合数学？！！',
+                    backstory:`《我不是在复习代组吗给我干哪来了》
+我是一名普通的大学生，傻逼学校把期末考试安排在端午假期，群友都去偷偷跑团了，我只能在这里苦逼地复习。
+
+复习不下去了！反正是pf，写一会pc小故事吧……我盯着burnside引理，如是想到。
+于是我打开了word：
+“……当她终于赶回（巴尔）教团时，一切都已经来不及了……她将剑插入浸透鲜血的泥土中，就此立誓，‘凡流人血的，他的血也必被人所流。’
+一人一剑，她踏上了复仇的不归路……”
+
+哈哈，真是写爽了，我盯着电脑上的几万字pc背景故事，内心舒畅，又是给自家pc安排一堆悲剧的美好一天呢。
+是时候继续复习代组了，我关掉角色卡，重新打开《离散数学基础》。
+“假若𝐿1和𝐿2不是正交的，则存在有序对 𝑖,𝑗 , 𝑖,𝑗 ∈ {1,2, … , 𝑛}，出现于𝐿1, 𝐿2并置的两个位置。即如果𝑖出现于𝐿1的两个位置，则𝑗出现于𝐿2中同样的两个位置。由定理3的证明可知在仿射平面……”
+盯着ppt上的文字，我越来越困，眼前逐渐模糊起来，双眼慢慢闭上，好像是死了……
+“hey, you, you’re finally awake”
+一个声音将我吵醒，再一睁眼我发现自己竟然来到了费伦。
+我找了个镜子看向镜中那个魅力20的脸，我草这不是我那个倒霉蛋黑帕pc吗？
+（本来pc的智力可能是大于9的，但是我来了）
+（原本的pc去哪了呢，可能去考代数结构和组合数学了吧）`,
+                    personality:'我不要玩人与办公室口牙！',
+                    tags:['黑帕的诅咒','代组'],
+                    imageUrl:'images/Reaseil.png',
+                    appearanceImage:'images/Reaseil.png' },
+
+                {
+                    id:14,
+                    rule:'DND',
+                    name:'杰卡里斯',
+                    race:'卓尔精灵',
+                    class:'法师',
+                    subclass:'时间学派',
+                    level:6,
+                    alignment:'中立邪恶',
+                    gender:'男',
+                    age:60,
+                    appearance:'可是我觉得法师真的很涩啊。',
+                    backstory:`（半梦半醒写的故事，纯口语化表达，充满语法错误）
+                    杰卡里斯是Krosis的弟弟，标准的贵族男卓尔，社达，精英，欺软怕硬，恃强凌弱，害怕女卓尔，罗丝的狗。
+按照卓尔的传统，他小时候是由姐姐Krosis抚养的，他很崇敬这个在蜘蛛教院前途无量的姐姐。与其它女卓尔的教育方式不同，Krosis很少抽他。
+二十岁时，在奥法领域展露的天赋使主母将他送入了法术学院学习。
+后来得知Krosis跑到了地表，一是偶像光环碎裂了，二是有不怀好意的同学怂恿他去地表追杀姐姐讨好罗丝，于是这个天真的接近六十岁的小卓尔就真的跑去地表追杀Krosis了……
+Krosis没找到，倒是被另一个女卓尔瓦莱丽娅收服当宠物养着了（也在深水城）。
+后来杰卡里斯去梅法拉的酒馆时，梅法拉有一瞬间变成了Krosis的脸，杰卡里斯得知了梅法拉和Krosis的过节，约定了一起去打Krosis。
+杰卡里斯的性格就是很绿茶，欺软怕硬。年纪比较小，还时不时有点天真的可爱。贪生怕死，嘴上说着我是女主人的狗，但在打架时，会悄悄给自己拍个隐形术躲在女主人身后。各种争宠技巧。
+Krosis对这个便宜弟弟的态度就是挺无语的，Krosis对一切都很无语，她觉得自己太正常了与梅法拉罗丝劳薇塔这群神人格格不入。`,
+                    
+                    tags:['智力20','绿茶'],
+                    imageUrl:'',
+                    appearanceImage:'' },
+
+                // COC 角色
+                {
+                    id:15,
+                    rule:'COC',
+                    name:'奥林',
+                    race:'人类',
+                    class:'盗贼',
+                    gender:'女',
+                    age:26,
+                    appearance:'就是你想的那个博德之门真英雄',
+                    backstory:`爱尔兰裔美国人。
+模组：追书人
+白毛麻花辫，看起来是酒吧歌手，其实是盗贼，特别喜欢偷东西。
+重要之人：Minthara
+意义非凡之地：下水道
+宝贵之物：猩红诡计
+难言之隐：暗恋一起唱歌的吟游诗人Minthara`,
+                    tags:['曾单挑食尸鬼'],
+                    imageUrl:'images/Orin.png',
+                    appearanceImage:'images/Orin.png' },
+
+                {
+                    id:16,
+                    rule:'COC',
+                    name:'郝牢板',
+                    race:'人类',
+                    class:'总裁',
+                    gender:'男',
+                    age:20,
+                    appearance:'这...也是你勾引我的手段？',
+                    backstory:`中国裔中国人。
+模组：血色豪门之逃吧挚爱
+背包物品：探索套组，大使套组，圣水，一只风干的地精手臂，来自某扇门的水晶把手`,
+                    tags:['霸道总裁'],
+                    imageUrl:'images/Hao.png',
+                    appearanceImage:'images/Hao.png' },
+
+                {
+                    id:17,
+                    rule:'COC',
+                    name:'鹅腿阿姨',
+                    race:'人类',
+                    class:'卖鹅腿的',
+                    gender:'女',
+                    age:45,
+                    appearance:'不用感谢阿姨',
+                    backstory:`中国裔中国人。
+模组：（还没跑的）东乡村
+我通过贩卖假的鹅腿，在社会上混得风生水起，甚至即将踏上北京大学校长的职位，而要成为北京大学校长，我必须先去福建支教，在支教的过程中，我加入了一个调查组，也是期望借此机会立下重大功劳，回去上任北京大学校长。
+思想与信念：给北京大学的学生们最差的鸭腿。
+重要之人：北京大学的学生们
+意义非凡之地：北京大学
+宝贵之物：钱钱
+难言之隐：其实我卖的是鸭腿
+背包物品：校长套组，校长生存套组，《浅浅理解计算机系统》，鹅腿独家香料（有毒），止泻药`,
+                    tags:['同学们放心吃'],
+                    imageUrl:'images/E.png',
+                    appearanceImage:'images/E.png' },
+
+                {
+                    id:18,
+                    rule:'COC',
+                    name:'鬼魅（路德维希）',
+                    race:'人类',
+                    class:'说书人',
+                    gender:'男',
+                    age:17,
+                    appearance:'孩子们，我APP99。',
+                    backstory:`模组：伥渡
+元末乱世，烽烟四起。
+我是邪神眷属家族的成员，家族信奉着奈亚拉托提普。我的家族来自神圣罗马帝国。我从小被家族期盼成为新一任的邪神祭司，但我的善良使我不愿意涉足家族那些邪恶的仪式，于是我的家人囚禁了我，准备将我献祭给邪神。在被囚禁了不知多久之后，某天家族突然发生了骚乱，那是战火波及到了我的家族，我趁乱逃了出去，回头看着家族的堡垒火光冲天，而我带着家族的几本秘藏典籍和一个形制诡异的面具，就此浪迹江湖。
+我成为了一个说书人，最开始的日子里，高达99的外貌给我带来了诸多麻烦，某次我被一群混混逼入绝路时，一位女侠帅气登场，为我解了围，她说自己叫任平生，她捡起我掉在一旁的那个面具，为我温柔地戴上。从此，我几乎不摘下这个面具。
+现在的我，只求自保，如果用DND的阵营形容，我就是绝对中立。以及我家族一直在追杀我。
+再后来，我为躲避战乱，自浔阳出发，沿江道寻那肯载人逆流而上的船家，再次遇到了那位女侠。
+
+思想与信念：活下去。
+意义非凡之地：家族古宅
+宝贵之物：面具
+特质：APP99
+难言之隐：也许遗传自我的家族吧，我的内心深处依旧时常有嗜血的欲望`,
+                    tags:['APP99','力量20'],
+                    imageUrl:'',
+                    appearanceImage:'' },
+
+                // 其他规则
+                {
+                    id:19,
+                    rule:'三角机构',
+                    name:'张笑言',
+                    race:'人类',
+                    class:'掘墓人',
+                    gender:'女',
+                    age:22,
+                    appearance:'恋尸癖一枚',
+                    backstory:`低语，海王，掘墓人。
+考古系专业毕业，选择这个专业是因为有恋尸癖。表面是个海王其实是个恋尸癖，暧昧对象一大堆但我从没碰过任何活人。
+三角机构入职问卷：
+公司是如何找到你的？大学生毕业之后失业，广投简历。
+你的期望年薪是多少？125000美元（请体谅一下刚毕业的大学生吧！）（当然你给我0美元我也没办法）
+在协作工作环境里，你能为团队带来什么？我可以帮忙处理同事的尸体！哦不，我是说帮忙搬回公司复活。
+在你眼中，一个人最吸引人的特质是什么？这个人是死人。`,
+                    tags:['尸体尸体尸体'],
+                    imageUrl:'images/Zhang.png',
+                    appearanceImage:'images/Zhang.png' },
+
+                {
+                    id:20,
+                    rule:'赛博朋克红',
+                    name:'高松',
+                    race:'人类',
+                    class:'媒体人',
+                    gender:'男',
+                    age:45,
+                    appearance:'住垃圾箱的自由媒体人。',
+                    backstory:`规则：赛博朋克红
+模组：那件夹克
+外号校长。在当校长的政治斗争中落败后，对优绩主义彻底失望，飘洋过海来到夜之城发展，住在垃圾箱里的自由媒体人。`,
+                    tags:['赛博朋克红'],
+                    imageUrl:'images/Gao.png',
+                    appearanceImage:'images/Gao.png' }
+            ];
+
+            // 补充默认字段
+            characters.forEach(ch => {
+                ch.tags = ch.tags || [];
+                ch.level = ch.level || null;
+                ch.alignment = ch.alignment || '';
+                ch.imageUrl = ch.imageUrl || '';
+                ch.appearanceImage = ch.appearanceImage || '';
+                ch.subclass = ch.subclass || '';
+                ch.slogan = ch.appearance ? ch.appearance.substring(0, 60) + (ch.appearance.length > 60 ? '…' : '') : '';
+            });
+
+            const searchInput = document.getElementById('searchInput');
+            const btnResetAll = document.getElementById('btnResetAll');
+            const resultCount = document.getElementById('resultCount');
+            const ruleBar = document.getElementById('ruleBar');
+            const filterSection = document.getElementById('filterSection');
+            const cardsGrid = document.getElementById('cardsGrid');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalBody = document.getElementById('modalBody');
+            const modalClose = document.getElementById('modalClose');
+
+            let currentRule = 'all';
+            let activeFilters = {};
+            let searchQuery = '';
+
+            function getRules() {
+                return [...new Set(characters.map(c => c.rule))];
+            }
+
+            function getAvatarClass(race) {
+                const map = { '精灵':'avatar-elf','卓尔精灵':'avatar-elf','矮人':'avatar-dwarf','人类':'avatar-human','提夫林':'avatar-tiefling','半兽人':'avatar-halforc','半身人':'avatar-halfling','龙裔':'avatar-dragonborn','侏儒':'avatar-gnome','阿斯莫':'avatar-aasimar','自动侏儒':'avatar-gnome','复生者':'avatar-human','半血裔':'avatar-tiefling','半精灵':'avatar-human','仙灵':'avatar-elf','幻身灵':'avatar-default' };
+                return map[race] || 'avatar-default';
+            }
+
+            function getInitial(name) { return name ? name.charAt(0) : '?'; }
+
+            function characterMatches(ch) {
+                if (currentRule !== 'all' && ch.rule !== currentRule) return false;
+                const keys = Object.keys(activeFilters).filter(k => activeFilters[k]);
+                if (keys.length > 0) {
+                    for (const key of keys) {
+                        const [type, val] = key.split(':');
+                        if (type === 'race' && ch.race !== val) return false;
+                        if (type === 'class' && ch.class !== val) return false;
+                        if (type === 'alignment' && ch.alignment !== val) return false;
+                    }
+                }
+                if (searchQuery.trim()) {
+                    const q = searchQuery.trim().toLowerCase();
+                    const target = [ch.name, ch.race, ch.class, ch.subclass, ch.rule, ch.gender, ch.appearance, ch.backstory, ch.personality, ...(ch.tags||[])].join(' ').toLowerCase();
+                    if (!target.includes(q)) return false;
+                }
+                return true;
+            }
+
+            function getFilteredCharacters() {
+                return characters.filter(characterMatches);
+            }
+
+            function renderRuleBar() {
+                const rules = getRules();
+                let html = `<span style="color:var(--text-muted); margin-right:6px;">📜 规则：</span>`;
+                html += `<span class="rule-chip${currentRule==='all'?' active':''}" data-rule="all">全部</span>`;
+                rules.forEach(r => {
+                    html += `<span class="rule-chip${currentRule===r?' active':''}" data-rule="${r}">${r}</span>`;
+                });
+                ruleBar.innerHTML = html;
+                ruleBar.querySelectorAll('.rule-chip').forEach(chip => {
+                    chip.addEventListener('click', function() {
+                        currentRule = this.dataset.rule;
+                        activeFilters = {};
+                        renderRuleBar();
+                        renderFilters();
+                        renderCards();
+                    });
+                });
+            }
+
+            function renderFilters() {
+                if (currentRule !== 'all' && currentRule !== 'DND') {
+                    filterSection.innerHTML = '';
+                    return;
+                }
+                const dims = { races: new Set(), classes: new Set(), alignments: new Set() };
+                characters.forEach(ch => {
+                    if (ch.rule === 'DND' || currentRule === 'all') {
+                        if (ch.race) dims.races.add(ch.race);
+                        if (ch.class) dims.classes.add(ch.class);
+                        if (ch.alignment) dims.alignments.add(ch.alignment);
+                    }
+                });
+                const races = [...dims.races].sort();
+                const classes = [...dims.classes].sort();
+                const alignments = [...dims.alignments].sort();
+                let html = '';
+                const groups = [
+                    { type:'race', label:'🧬 种族', items:races },
+                    { type:'class', label:'⚔️ 职业', items:classes },
+                    { type:'alignment', label:'⚖️ 阵营', items:alignments }
+                ];
+                groups.forEach(g => {
+                    if (g.items.length === 0) return;
+                    html += `<div class="filter-group"><span class="filter-group-label">${g.label}</span><div class="filter-chips">`;
+                    g.items.forEach(item => {
+                        const key = `${g.type}:${item}`;
+                        const isActive = !!activeFilters[key];
+                        const count = characters.filter(ch => {
+                            if (g.type==='race') return ch.race===item;
+                            if (g.type==='class') return ch.class===item;
+                            if (g.type==='alignment') return ch.alignment===item;
+                        }).length;
+                        html += `<span class="filter-chip${isActive?' active':''}" data-filter-key="${key}">${item}<span class="chip-count">${count}</span></span>`;
+                    });
+                    html += `</div></div>`;
+                });
+                filterSection.innerHTML = html;
+                filterSection.querySelectorAll('.filter-chip').forEach(chip => {
+                    chip.addEventListener('click', function() {
+                        const key = this.dataset.filterKey;
+                        activeFilters[key] = !activeFilters[key];
+                        renderFilters();
+                        renderCards();
+                    });
+                });
+            }
+
+            function renderCards() {
+                const filtered = getFilteredCharacters();
+                resultCount.innerHTML = `共 <strong>${filtered.length}</strong> 个角色`;
+                if (filtered.length === 0) {
+                    cardsGrid.innerHTML = `<div class="no-results">📜 没有找到匹配的角色</div>`;
+                    return;
+                }
+                let html = '';
+                filtered.forEach(ch => {
+                    const isDND = ch.rule === 'DND';
+                    const avatarClass = getAvatarClass(ch.race);
+                    const initial = getInitial(ch.name);
+                    const hasImg = ch.imageUrl && ch.imageUrl.trim() !== '';
+                    const tags = ch.tags || [];
+                    html += `
+                    <div class="character-card" data-id="${ch.id}">
+                        <div class="card-avatar-wrap">
+                            ${hasImg ? `<img src="${escapeHtml(ch.imageUrl)}" alt="">` : `<div class="card-avatar-placeholder ${avatarClass}">${escapeHtml(initial)}</div>`}
+                        </div>
+                        <div class="card-body">
+                            <div class="card-name">${escapeHtml(ch.name)}</div>
+                            <div class="card-meta">
+                                <span class="rule-badge">${escapeHtml(ch.rule)}</span>
+                                <span>${escapeHtml(ch.race)}</span><span class="dot-sep">·</span><span>${escapeHtml(ch.class)}${isDND && ch.subclass ? ` (${ch.subclass})` : ''}</span>
+                            </div>
+                            ${isDND ? `
+                            <div class="card-meta" style="font-size:0.78rem;">
+                                ${ch.level ? `<span class="card-level-badge">Lv.${ch.level}</span>` : ''}
+                                <span>${escapeHtml(ch.alignment)}</span>
+                                ${ch.gender ? `<span class="dot-sep">·</span><span>${escapeHtml(ch.gender)}</span>` : ''}
+                            </div>` : `
+                            <div class="card-meta" style="font-size:0.78rem;">
+                                ${ch.gender ? `<span>${escapeHtml(ch.gender)}</span>` : ''}
+                                ${ch.age ? `<span class="dot-sep">·</span><span>${escapeHtml(String(ch.age))}岁</span>` : ''}
+                            </div>`}
+                            ${tags.length > 0 ? `<div class="card-tags">${tags.slice(0,3).map(t=>`<span class="card-tag">${escapeHtml(t)}</span>`).join('')}</div>` : ''}
+                            ${ch.slogan ? `<div class="card-slogan">“${escapeHtml(ch.slogan)}”</div>` : ''}
+                        </div>
+                    </div>`;
+                });
+                cardsGrid.innerHTML = html;
+                cardsGrid.querySelectorAll('.character-card').forEach(card => {
+                    card.addEventListener('click', function(e) {
+                        if (e.target.closest('details')) return;
+                        const id = parseInt(this.dataset.id);
+                        const ch = characters.find(c => c.id === id);
+                        if (ch) openModal(ch);
+                    });
+                });
+            }
+
+            function openModal(ch) {
+                const isDND = ch.rule === 'DND';
+                const avatarClass = getAvatarClass(ch.race);
+                const initial = getInitial(ch.name);
+                const hasImg = ch.imageUrl && ch.imageUrl.trim() !== '';
+                const hasAppearanceImg = ch.appearanceImage && ch.appearanceImage.trim() !== '';
+                let html = `
+                <div class="modal-header">
+                    <div class="modal-avatar ${avatarClass}">${hasImg ? `<img src="${escapeHtml(ch.imageUrl)}">` : escapeHtml(initial)}</div>
+                    <div class="modal-title">
+                        <h2>${escapeHtml(ch.name)}</h2>
+                        <div class="modal-subtitle">${escapeHtml(ch.rule)} · ${escapeHtml(ch.race)} · ${escapeHtml(ch.class)}${isDND && ch.subclass ? ` (${ch.subclass})` : ''}</div>
+                    </div>
+                </div>
+                <div class="modal-info-grid">
+                    <div class="info-item"><div class="info-label">规则</div><div class="info-value">${escapeHtml(ch.rule)}</div></div>
+                    <div class="info-item"><div class="info-label">种族</div><div class="info-value">${escapeHtml(ch.race)}</div></div>
+                    <div class="info-item"><div class="info-label">职业</div><div class="info-value">${escapeHtml(ch.class)}${isDND && ch.subclass ? ` · ${ch.subclass}` : ''}</div></div>
+                    ${ch.gender ? `<div class="info-item"><div class="info-label">性别</div><div class="info-value">${escapeHtml(ch.gender)}</div></div>` : ''}
+                    ${ch.age ? `<div class="info-item"><div class="info-label">年龄</div><div class="info-value">${escapeHtml(String(ch.age))}岁</div></div>` : ''}
+                    ${isDND && ch.level ? `<div class="info-item"><div class="info-label">等级</div><div class="info-value">Lv.${ch.level}</div></div>` : ''}
+                    ${isDND && ch.alignment ? `<div class="info-item"><div class="info-label">阵营</div><div class="info-value">${escapeHtml(ch.alignment)}</div></div>` : ''}
+                </div>`;
+
+                if (ch.appearance || hasAppearanceImg) {
+                    html += `<div class="modal-section"><h3>🎨 人物形象</h3>`;
+                    if (hasAppearanceImg) {
+                        html += `<div class="appearance-image-wrap"><img src="${escapeHtml(ch.appearanceImage)}" alt="${escapeHtml(ch.name)}的形象图" loading="lazy"></div>`;
+                    }
+                    if (ch.appearance) {
+                        html += `<div class="appearance-block">${escapeHtml(ch.appearance)}</div>`;
+                    }
+                    html += `</div>`;
+                }
+
+                if (ch.backstory) {
+                    html += `<div class="modal-section"><h3>📖 背景故事</h3>
+                        <details class="modal-story">
+                            <summary>点击展开背景故事</summary>
+                            <div class="story-content"><p>${escapeHtml(ch.backstory)}</p></div>
+                        </details>
+                    </div>`;
+                }
+
+                if (isDND && ch.personality) {
+                    html += `<div class="modal-section"><h3>💭 性格特点</h3><p>${escapeHtml(ch.personality)}</p></div>`;
+                }
+
+                modalBody.innerHTML = html;
+                modalOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeModal() {
+                modalOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            function escapeHtml(str) {
+                if (!str) return '';
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            searchInput.addEventListener('input', () => {
+                searchQuery = searchInput.value;
+                renderCards();
+            });
+            btnResetAll.addEventListener('click', () => {
+                currentRule = 'all';
+                activeFilters = {};
+                searchQuery = '';
+                searchInput.value = '';
+                renderRuleBar();
+                renderFilters();
+                renderCards();
+            });
+            modalClose.addEventListener('click', closeModal);
+            modalOverlay.addEventListener('click', e => { if (e.target === modalOverlay) closeModal(); });
+            document.addEventListener('keydown', e => { if (e.key==='Escape' && modalOverlay.classList.contains('active')) closeModal(); });
+
+            renderRuleBar();
+            renderFilters();
+            renderCards();
+        })();
+    </script>
+</body>
+</html>
